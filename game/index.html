@@ -1,110 +1,84 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lantern Cards — 奶蛙卡牌对决</title>
-<link rel="stylesheet" href="css/style.css" />
+<meta name="description" content="奶蛙提着灯笼，用卡牌和提灯幽灵对决的回合制小游戏。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="app">
-  <div class="stars" id="stars" aria-hidden="true"></div>
-  <div class="moon" aria-hidden="true"></div>
-  <div class="bg-lantern" style="left:7%;top:86px" aria-hidden="true"></div>
-  <div class="bg-lantern" style="left:16%;top:150px;width:11px;height:15px;animation-delay:.7s" aria-hidden="true"></div>
-  <div class="bg-lantern" style="right:15%;top:128px;width:12px;height:16px;animation-delay:1.3s" aria-hidden="true"></div>
-  <div class="bg-lantern" style="right:5%;top:196px;width:10px;height:14px;animation-delay:.4s" aria-hidden="true"></div>
-  <div class="bg-lantern" style="left:38%;top:104px;width:10px;height:14px;animation-delay:2s" aria-hidden="true"></div>
-  <div class="bg-lantern" style="left:62%;top:150px;width:9px;height:12px;animation-delay:.9s" aria-hidden="true"></div>
-  <div class="bg-lantern" style="left:4%;top:268px;width:9px;height:12px;animation-delay:1.6s" aria-hidden="true"></div>
-  <div class="bg-lantern" style="right:4%;top:300px;width:9px;height:12px;animation-delay:2.4s" aria-hidden="true"></div>
-  <div class="fog" aria-hidden="true"></div>
+<div id="stage">
+  <div id="sky" aria-hidden="true"></div>
 
   <header id="topbar">
-    <span class="pill" id="levelPill">第 1 关</span>
-    <span class="pill"><span class="dim">回合</span><span id="turnNum">1</span></span>
-    <span class="spacer"></span>
-    <button class="icon-btn" id="soundBtn" aria-label="切换音效">音效开</button>
-    <button class="icon-btn" id="restartBtn" aria-label="重新开始">重开</button>
+    <div class="pill" id="level-pill">第 1 关</div>
+    <div class="pill" id="turn-pill">回合 1</div>
+    <div class="spacer"></div>
+    <button class="round-btn" id="sound-btn" type="button">音效开</button>
+    <button class="round-btn" id="restart-btn" type="button">重开</button>
   </header>
 
-  <!-- the opponent's hand: its next card face-up, the rest face-down -->
-  <section id="enemyHandWrap" aria-label="敌人手牌">
-    <span id="enemyHandLabel">敌人手牌</span>
-    <div id="enemyHand"></div>
-  </section>
-
-  <section id="arena" aria-label="对战场地">
-    <div class="ground" aria-hidden="true"></div>
-
-    <div class="fighter" id="playerSide">
-      <div class="art" id="playerArt" role="img" aria-label="奶蛙：圆黄脸、绿色圆眼睛，穿白衬衫灰马甲棕色长大衣和报童帽，提着灯笼"></div>
+  <main id="arena">
+    <section class="fighter" id="hero-side">
+      <div class="sprite" id="hero-sprite"></div>
       <div class="nameplate">
-        <div class="fname">奶蛙</div>
-        <div class="hpbar"><div class="hpfill" id="playerHpFill"></div><div class="hptext" id="playerHpText">50 / 50</div></div>
-        <div class="chips" id="playerChips"></div>
+        <div class="fighter-name">奶蛙</div>
+        <div class="hpbar"><div class="hpfill" id="hero-hp-fill"></div><span id="hero-hp-text"></span></div>
+        <div class="chips" id="hero-chips"></div>
       </div>
-    </div>
+    </section>
 
-    <div class="vs" aria-hidden="true">VS</div>
+    <div id="versus" aria-hidden="true">VS</div>
 
-    <div class="fighter" id="enemySide">
-      <div class="art" id="enemyArt" role="img" aria-label="提灯幽灵敌人"></div>
+    <section class="fighter" id="ghost-side">
+      <div class="intent" id="intent-box"></div>
+      <div class="sprite" id="ghost-sprite"></div>
       <div class="nameplate">
-        <div class="fname" id="enemyName">提灯小幽灵</div>
-        <div class="hpbar"><div class="hpfill" id="enemyHpFill"></div><div class="hptext" id="enemyHpText">28 / 28</div></div>
-        <div class="chips" id="enemyChips"></div>
+        <div class="fighter-name" id="ghost-name"></div>
+        <div class="hpbar"><div class="hpfill ghost" id="ghost-hp-fill"></div><span id="ghost-hp-text"></span></div>
+        <div class="chips" id="ghost-chips"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <div id="log" role="status" aria-live="polite">点一张牌打出，或结束回合。</div>
+  <p id="log-line" role="status"></p>
 
-  <section id="handWrap" aria-label="你的手牌">
+  <section id="hand-zone">
     <div id="hand"></div>
   </section>
 
-  <footer id="actionbar">
-    <div id="energyBox" aria-label="能量">
-      <div id="energyOrbs"></div>
-      <div id="energyText">能量 3 / 3</div>
+  <footer id="controls">
+    <div id="energy-box">
+      <div id="energy-orbs"></div>
+      <div id="energy-label"></div>
     </div>
-    <div id="pileInfo">牌库 <b id="deckCount">0</b><br>弃牌 <b id="discardCount">0</b></div>
-    <div id="keyHint">键盘 1–5 出牌 · E 结束回合</div>
-    <button id="endTurn">结束回合<span class="sub">敌人将打出它的下一张牌</span></button>
+    <div id="pile-box">
+      <span id="draw-count"></span>
+      <span id="discard-count"></span>
+      <span class="hint-keys">键盘 1-5 出牌 · E 结束回合</span>
+    </div>
+    <button id="end-turn" type="button">
+      <span class="end-title">结束回合</span>
+      <span class="end-sub">敌人将打出它的下一张牌</span>
+    </button>
   </footer>
 
-  <!-- title screen -->
-  <div class="overlay" id="startOverlay">
-    <div class="hero-art" id="startArt" aria-hidden="true"></div>
-    <h1>奶蛙卡牌对决</h1>
-    <div class="en">LANTERN CARDS</div>
-    <p>夜色里提灯的幽灵挡住了去路。奶蛙压了压报童帽，抽出了一手牌。</p>
-    <div class="rules">
-      每回合 <b>3 点能量</b>、<b>5 张手牌</b>，点牌（或按 1–5）直接打出<br>
-      敌人手牌的第一张<b>明牌</b>就是它这回合要打的，看清了再决定攻还是守<br>
-      护盾只挡<b>这一次</b>敌方行动，过回合消散<br>
-      打赢一关回复生命，下一关的幽灵更凶；五关一轮，尽头是提灯王
+  <div id="overlay" hidden>
+    <div id="overlay-card">
+      <div id="overlay-art"></div>
+      <h1 id="overlay-title"></h1>
+      <p id="overlay-text"></p>
+      <button id="overlay-btn" type="button"></button>
     </div>
-    <button class="big-btn" id="startBtn">开始对决</button>
   </div>
 
-  <!-- win / loss screen -->
-  <div class="overlay" id="resultOverlay" hidden>
-    <div class="hero-art" id="resultArt" aria-hidden="true"></div>
-    <h1 id="resultTitle">过关！</h1>
-    <p id="resultText"></p>
-    <div class="result-stats" id="resultStats"></div>
-    <button class="big-btn" id="resultMainBtn">进入下一关</button>
-    <button class="ghost-btn" id="resultRestartBtn">再来一局</button>
-  </div>
+  <div id="fx-layer" aria-hidden="true"></div>
 </div>
 
-<script src="js/data.js"></script>
-<script src="js/art.js"></script>
-<script src="js/audio.js"></script>
-<script src="js/main.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
